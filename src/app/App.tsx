@@ -1,6 +1,35 @@
-import { useState } from "react";
-import { ShoppingBag, Star, ArrowRight, Heart, Truck, Leaf, Sparkles, Menu, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import logoUrl from "../assets/littlelions.svg";
+const galleryImageUrls = Object.values(
+  (import.meta as any).glob("../assets/gallery/*.{jpg,jpeg,png,svg}", {
+    eager: true,
+  }) as Record<string, { default: string }>,
+).map((mod) => mod.default);
+import { GalleryCarousel } from "./components/GalleryCarousel";
+import {
+  ShoppingBag,
+  Star,
+  ArrowRight,
+  Heart,
+  Truck,
+  Leaf,
+  Sparkles,
+  Menu,
+  X,
+} from "lucide-react";
 import { motion } from "motion/react";
+
+function TagBadge({ label, color }: { label: string; color: string }) {
+  return (
+    <span
+      className="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-black"
+      style={{ backgroundColor: color }}
+    >
+      {label}
+    </span>
+  );
+}
+// import { motion } from "motion/react";
 
 const NAV_LINKS = ["New Arrivals", "Girls", "Boys", "Babies", "Sale"];
 
@@ -87,27 +116,40 @@ const REVIEWS = [
   },
 ];
 
-function TagBadge({ label, color }: { label: string; color: string }) {
-  const styles: Record<string, string> = {
-    New: "bg-[#FFD23F] text-[#2D1B0E]",
-    Bestseller: "bg-[#FF6B47] text-white",
-    "Low Stock": "bg-[#F9C6D0] text-[#7A2040]",
-  };
-  return (
-    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${styles[label] || "bg-muted text-foreground"}`}>
-      {label}
-    </span>
-  );
-}
-
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const heroImages = useMemo(
+    () =>
+      Array.from(
+        { length: 3 },
+        () =>
+          galleryImageUrls[Math.floor(Math.random() * galleryImageUrls.length)],
+      ),
+    [],
+  );
+
+  const productImages = useMemo(
+    () =>
+      PRODUCTS.map(
+        () =>
+          galleryImageUrls[Math.floor(Math.random() * galleryImageUrls.length)],
+      ),
+    [],
+  );
+
+  const lifestyleImage = useMemo(
+    () => galleryImageUrls[Math.floor(Math.random() * galleryImageUrls.length)],
+    [],
+  );
+
   const toggleWishlist = (id: number) =>
-    setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setWishlist((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,33 +158,53 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background font-[\'DM_Sans\',sans-serif] overflow-x-hidden">
-
       {/* ── NAV ── */}
       <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-sm border-b border-border">
         <div className="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
-          <a href="#" className="flex items-center gap-2 shrink-0">
-            <span className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <span className="text-white text-base leading-none" style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}>t</span>
-            </span>
-            <span style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }} className="text-xl text-foreground tracking-tight">
-              tinier<span className="text-primary">.</span>
-            </span>
+          <a href="#" className="flex items-center gap-3 shrink-0">
+            <img
+              src={logoUrl}
+              alt="Little Lion Kids Wear"
+              className="w-12 h-12 rounded-full border border-border bg-accent p-1"
+            />
+            <div>
+              <p
+                style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}
+                className="text-lg text-foreground leading-none"
+              >
+                Little Lion
+              </p>
+              <p className="text-[10px] tracking-[0.18em] uppercase text-muted-foreground">
+                Kids Wear
+              </p>
+            </div>
           </a>
 
           <nav className="hidden md:flex items-center gap-7">
             {NAV_LINKS.map((l) => (
-              <a key={l} href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              <a
+                key={l}
+                href="#"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
                 {l}
               </a>
             ))}
           </nav>
 
           <div className="flex items-center gap-3">
-            <button className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full hover:bg-[#e85a38] transition-colors">
+            <button className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full hover:bg-primary/90 transition-colors">
               <ShoppingBag className="w-4 h-4" /> Shop Now
             </button>
-            <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2 rounded-full hover:bg-muted transition-colors">
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="md:hidden p-2 rounded-full hover:bg-muted transition-colors"
+            >
+              {menuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
@@ -150,7 +212,11 @@ export default function App() {
         {menuOpen && (
           <div className="md:hidden bg-background border-t border-border px-5 py-4 flex flex-col gap-4">
             {NAV_LINKS.map((l) => (
-              <a key={l} href="#" className="text-sm font-medium text-foreground">
+              <a
+                key={l}
+                href="#"
+                className="text-sm font-medium text-foreground"
+              >
                 {l}
               </a>
             ))}
@@ -164,33 +230,48 @@ export default function App() {
       {/* ── HERO ── */}
       <section className="relative overflow-hidden">
         {/* background blobs */}
-        <div className="absolute top-[-80px] right-[-120px] w-[500px] h-[500px] rounded-full bg-[#FFD23F] opacity-20 blur-3xl pointer-events-none" />
+        <div className="absolute top-[-80px] right-[-120px] w-[500px] h-[500px] rounded-full bg-accent opacity-20 blur-3xl pointer-events-none" />
         <div className="absolute bottom-[-60px] left-[-80px] w-[380px] h-[380px] rounded-full bg-primary opacity-15 blur-3xl pointer-events-none" />
         <div className="absolute top-[40%] left-[35%] w-[260px] h-[260px] rounded-full bg-secondary opacity-30 blur-2xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-5 py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center">
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 bg-[#FFD23F] text-[#2D1B0E] text-xs font-semibold px-3.5 py-1.5 rounded-full mb-6">
-              <Sparkles className="w-3.5 h-3.5" /> Summer 2025 Collection is Here
+            <div className="inline-flex items-center gap-2 bg-accent text-accent-foreground text-xs font-semibold px-3.5 py-1.5 rounded-full mb-6">
+              <Sparkles className="w-3.5 h-3.5" /> Summer 2025 Collection is
+              Here
             </div>
             <h1
-              style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700, lineHeight: 1.1 }}
+              style={{
+                fontFamily: "'Fredoka', sans-serif",
+                fontWeight: 700,
+                lineHeight: 1.1,
+              }}
               className="text-5xl md:text-6xl lg:text-7xl text-foreground mb-6"
             >
               Clothes that{" "}
               <span className="relative inline-block text-primary">
                 keep up
-                <svg className="absolute -bottom-1 left-0 w-full" viewBox="0 0 240 12" fill="none">
-                  <path d="M4 8 Q60 2 120 7 Q180 12 236 6" stroke="#FFD23F" strokeWidth="4" strokeLinecap="round" />
+                <svg
+                  className="absolute -bottom-1 left-0 w-full"
+                  viewBox="0 0 240 12"
+                  fill="none"
+                >
+                  <path
+                    d="M4 8 Q60 2 120 7 Q180 12 236 6"
+                    stroke="var(--color-accent)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </span>{" "}
               with them.
             </h1>
             <p className="text-base md:text-lg text-muted-foreground max-w-md leading-relaxed mb-8">
-              Organic, colourful, and built for every tumble, puddle, and adventure. Sizes 0–8Y, designed with love for the wildest years.
+              Organic, colourful, and built for every tumble, puddle, and
+              adventure. Sizes 0–8Y, designed with love for the wildest years.
             </p>
             <div className="flex flex-wrap gap-3">
-              <button className="flex items-center gap-2 bg-primary text-white font-semibold px-6 py-3 rounded-full hover:bg-[#e85a38] transition-colors text-sm">
+              <button className="flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full hover:bg-primary/90 transition-colors text-sm">
                 Shop the Collection <ArrowRight className="w-4 h-4" />
               </button>
               <button className="flex items-center gap-2 border border-border text-foreground font-semibold px-6 py-3 rounded-full hover:bg-muted transition-colors text-sm">
@@ -199,17 +280,41 @@ export default function App() {
             </div>
             <div className="flex items-center gap-6 mt-10 pt-8 border-t border-border">
               <div>
-                <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }} className="text-2xl text-foreground">12k+</p>
+                <p
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontWeight: 700,
+                  }}
+                  className="text-2xl text-foreground"
+                >
+                  12k+
+                </p>
                 <p className="text-xs text-muted-foreground">Happy families</p>
               </div>
               <div className="w-px h-10 bg-border" />
               <div>
-                <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }} className="text-2xl text-foreground">4.9★</p>
+                <p
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontWeight: 700,
+                  }}
+                  className="text-2xl text-foreground"
+                >
+                  4.9★
+                </p>
                 <p className="text-xs text-muted-foreground">Average rating</p>
               </div>
               <div className="w-px h-10 bg-border" />
               <div>
-                <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }} className="text-2xl text-foreground">100%</p>
+                <p
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontWeight: 700,
+                  }}
+                  className="text-2xl text-foreground"
+                >
+                  100%
+                </p>
                 <p className="text-xs text-muted-foreground">Organic cotton</p>
               </div>
             </div>
@@ -219,21 +324,21 @@ export default function App() {
           <div className="relative h-[420px] md:h-[520px] hidden md:block">
             <div className="absolute top-0 right-8 w-56 h-72 rounded-3xl overflow-hidden shadow-xl rotate-2 bg-muted">
               <img
-                src="https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=400&h=560&fit=crop&auto=format"
+                src={heroImages[0]}
                 alt="Child in bright yellow dress laughing"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="absolute bottom-0 left-0 w-48 h-64 rounded-3xl overflow-hidden shadow-xl -rotate-3 bg-muted">
               <img
-                src="https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=380&h=500&fit=crop&auto=format"
+                src={heroImages[1]}
                 alt="Kids playing outdoors in colourful clothes"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="absolute top-16 left-16 w-40 h-52 rounded-3xl overflow-hidden shadow-lg rotate-1 bg-muted">
               <img
-                src="https://images.unsplash.com/photo-1515488764276-beab7607c1e6?w=320&h=420&fit=crop&auto=format"
+                src={heroImages[2]}
                 alt="Baby in soft organic outfit"
                 className="w-full h-full object-cover"
               />
@@ -242,13 +347,21 @@ export default function App() {
             <div className="absolute top-4 left-4 bg-white shadow-lg rounded-2xl px-3 py-2.5 flex items-center gap-2">
               <span className="text-lg">🌿</span>
               <div>
-                <p className="text-xs font-semibold text-foreground leading-tight">100% Organic</p>
-                <p className="text-[10px] text-muted-foreground">GOTS certified</p>
+                <p className="text-xs font-semibold text-foreground leading-tight">
+                  100% Organic
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  GOTS certified
+                </p>
               </div>
             </div>
-            <div className="absolute bottom-12 right-0 bg-[#FFD23F] shadow-lg rounded-2xl px-3 py-2.5">
-              <p className="text-xs font-semibold text-foreground">Free shipping</p>
-              <p className="text-[10px] text-foreground/70">on orders over $60</p>
+            <div className="absolute bottom-12 right-0 bg-accent shadow-lg rounded-2xl px-3 py-2.5">
+              <p className="text-xs font-semibold text-foreground">
+                Free shipping
+              </p>
+              <p className="text-[10px] text-foreground/70">
+                on orders over $60
+              </p>
             </div>
           </div>
         </div>
@@ -257,47 +370,68 @@ export default function App() {
       {/* ── ANNOUNCEMENT BAR ── */}
       <div className="bg-primary py-2.5 overflow-hidden">
         <div className="flex gap-12 animate-[marquee_18s_linear_infinite] whitespace-nowrap">
-          {Array(6).fill(null).map((_, i) => (
-            <span key={i} className="text-white text-sm font-medium flex items-center gap-3">
-              <span>🎉 Summer Sale — up to 30% off</span>
-              <span className="opacity-50">·</span>
-              <span>🚚 Free returns on all orders</span>
-              <span className="opacity-50">·</span>
-              <span>🌿 Made with organic cotton</span>
-              <span className="opacity-50">·</span>
-            </span>
-          ))}
+          {Array(6)
+            .fill(null)
+            .map((_, i) => (
+              <span
+                key={i}
+                className="text-white text-sm font-medium flex items-center gap-3"
+              >
+                <span>🎉 Summer Sale — up to 30% off</span>
+                <span className="opacity-50">·</span>
+                <span>🚚 Free returns on all orders</span>
+                <span className="opacity-50">·</span>
+                <span>🌿 Made with organic cotton</span>
+                <span className="opacity-50">·</span>
+              </span>
+            ))}
         </div>
       </div>
 
       {/* ── FEATURED PRODUCTS ── */}
       <section className="max-w-7xl mx-auto px-5 py-20">
+        <GalleryCarousel />
+      </section>
+
+      <section className="max-w-7xl mx-auto px-5 py-20">
         <div className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">Just In</p>
+            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">
+              Just In
+            </p>
             <h2
-              style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700, lineHeight: 1.15 }}
+              style={{
+                fontFamily: "'Fredoka', sans-serif",
+                fontWeight: 700,
+                lineHeight: 1.15,
+              }}
               className="text-4xl md:text-5xl text-foreground"
             >
               New this season
             </h2>
           </div>
-          <a href="#" className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-primary hover:gap-2.5 transition-all">
+          <a
+            href="#"
+            className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-primary hover:gap-2.5 transition-all"
+          >
             View all <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {PRODUCTS.map((p) => (
+          {PRODUCTS.map((p, index) => (
             <motion.div
               key={p.id}
               whileHover={{ y: -4 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="group bg-card rounded-3xl overflow-hidden border border-border cursor-pointer"
             >
-              <div className="relative aspect-[3/4] overflow-hidden" style={{ backgroundColor: p.color + "33" }}>
+              <div
+                className="relative aspect-[3/4] overflow-hidden"
+                style={{ backgroundColor: p.color + "33" }}
+              >
                 <img
-                  src={`https://images.unsplash.com/${p.imgId}?w=400&h=530&fit=crop&auto=format`}
+                  src={productImages[index]}
                   alt={p.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -311,19 +445,32 @@ export default function App() {
                   <Heart
                     className="w-4 h-4 transition-colors"
                     fill={wishlist.includes(p.id) ? "#FF6B47" : "none"}
-                    stroke={wishlist.includes(p.id) ? "#FF6B47" : "currentColor"}
+                    stroke={
+                      wishlist.includes(p.id) ? "#FF6B47" : "currentColor"
+                    }
                   />
                 </button>
               </div>
               <div className="p-4">
-                <p style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 600 }} className="text-base text-foreground mb-1">
+                <p
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontWeight: 600,
+                  }}
+                  className="text-base text-foreground mb-1"
+                >
                   {p.name}
                 </p>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-semibold text-primary">{p.price}</span>
+                  <span className="text-sm font-semibold text-primary">
+                    {p.price}
+                  </span>
                   <div className="flex gap-1">
                     {p.sizes.map((s) => (
-                      <span key={s} className="text-[10px] font-medium bg-muted text-muted-foreground px-1.5 py-0.5 rounded-md">
+                      <span
+                        key={s}
+                        className="text-[10px] font-medium bg-muted text-muted-foreground px-1.5 py-0.5 rounded-md"
+                      >
                         {s}
                       </span>
                     ))}
@@ -339,11 +486,13 @@ export default function App() {
       </section>
 
       {/* ── BRAND VALUES ── */}
-      <section className="bg-[#2D1B0E] py-20 overflow-hidden relative">
+      <section className="bg-foreground py-20 overflow-hidden relative">
         <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-primary opacity-10 blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-5">
           <div className="text-center mb-14">
-            <p className="text-xs font-semibold text-[#FFD23F] uppercase tracking-widest mb-3">Why parents love us</p>
+            <p className="text-xs font-semibold text-accent uppercase tracking-widest mb-3">
+              Why parents love us
+            </p>
             <h2
               style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}
               className="text-4xl md:text-5xl text-white"
@@ -357,13 +506,21 @@ export default function App() {
                 key={i}
                 className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:bg-white/10 transition-colors"
               >
-                <div className="w-11 h-11 rounded-2xl bg-primary/20 text-[#FF6B47] flex items-center justify-center mb-5">
+                <div className="w-11 h-11 rounded-2xl bg-primary/20 text-primary flex items-center justify-center mb-5">
                   {v.icon}
                 </div>
-                <h3 style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 600 }} className="text-lg text-white mb-2">
+                <h3
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontWeight: 600,
+                  }}
+                  className="text-lg text-white mb-2"
+                >
                   {v.title}
                 </h3>
-                <p className="text-sm text-white/60 leading-relaxed">{v.desc}</p>
+                <p className="text-sm text-white/60 leading-relaxed">
+                  {v.desc}
+                </p>
               </div>
             ))}
           </div>
@@ -374,26 +531,32 @@ export default function App() {
       <section className="max-w-7xl mx-auto px-5 py-20">
         <div className="rounded-[2rem] overflow-hidden relative bg-muted min-h-[380px] md:min-h-[480px] flex items-center">
           <img
-            src="https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=1400&h=700&fit=crop&auto=format"
+            src={lifestyleImage}
             alt="Children playing happily in colourful outdoor setting"
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#2D1B0E]/80 via-[#2D1B0E]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground/80 via-foreground/40 to-transparent" />
           <div className="relative z-10 px-10 md:px-16 max-w-xl">
-            <div className="inline-flex items-center gap-2 bg-[#FFD23F] text-[#2D1B0E] text-xs font-semibold px-3.5 py-1.5 rounded-full mb-5">
+            <div className="inline-flex items-center gap-2 bg-accent text-accent-foreground text-xs font-semibold px-3.5 py-1.5 rounded-full mb-5">
               🌞 Summer 2025
             </div>
             <h2
-              style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700, lineHeight: 1.1 }}
+              style={{
+                fontFamily: "'Fredoka', sans-serif",
+                fontWeight: 700,
+                lineHeight: 1.1,
+              }}
               className="text-4xl md:text-5xl text-white mb-5"
             >
               Dress them for every{" "}
-              <span className="text-[#FFD23F]">great day.</span>
+              <span className="text-accent">great day.</span>
             </h2>
             <p className="text-white/75 text-sm md:text-base leading-relaxed mb-7">
-              From early morning chaos to late-evening adventures — our summer range has them covered in soft, breathable, organic cotton from sunrise to starlight.
+              From early morning chaos to late-evening adventures — our summer
+              range has them covered in soft, breathable, organic cotton from
+              sunrise to starlight.
             </p>
-            <button className="flex items-center gap-2 bg-white text-foreground font-semibold px-6 py-3 rounded-full hover:bg-[#FFD23F] transition-colors text-sm">
+            <button className="flex items-center gap-2 bg-white text-foreground font-semibold px-6 py-3 rounded-full hover:bg-accent/90 transition-colors text-sm">
               Explore the Range <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -404,27 +567,52 @@ export default function App() {
       <section className="bg-muted py-20">
         <div className="max-w-7xl mx-auto px-5">
           <div className="text-center mb-12">
-            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">Reviews</p>
-            <h2 style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }} className="text-4xl md:text-5xl text-foreground">
+            <p className="text-xs font-semibold text-primary uppercase tracking-widest mb-2">
+              Reviews
+            </p>
+            <h2
+              style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}
+              className="text-4xl md:text-5xl text-foreground"
+            >
               Parents say it best.
             </h2>
             <div className="flex items-center justify-center gap-1 mt-4">
-              {Array(5).fill(null).map((_, i) => <Star key={i} className="w-5 h-5 fill-[#FFD23F] stroke-[#FFD23F]" />)}
-              <span className="ml-2 text-sm font-semibold text-foreground">4.9 · 2,400+ reviews</span>
+              {Array(5)
+                .fill(null)
+                .map((_, i) => (
+                  <Star key={i} className="w-5 h-5 fill-accent stroke-accent" />
+                ))}
+              <span className="ml-2 text-sm font-semibold text-foreground">
+                4.9 · 2,400+ reviews
+              </span>
             </div>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {REVIEWS.map((r, i) => (
-              <div key={i} className="bg-card rounded-3xl p-7 border border-border flex flex-col gap-4">
+              <div
+                key={i}
+                className="bg-card rounded-3xl p-7 border border-border flex flex-col gap-4"
+              >
                 <div className="flex gap-1">
-                  {Array(r.rating).fill(null).map((_, j) => (
-                    <Star key={j} className="w-4 h-4 fill-[#FFD23F] stroke-[#FFD23F]" />
-                  ))}
+                  {Array(r.rating)
+                    .fill(null)
+                    .map((_, j) => (
+                      <Star
+                        key={j}
+                        className="w-4 h-4 fill-accent stroke-accent"
+                      />
+                    ))}
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed flex-1">&ldquo;{r.text}&rdquo;</p>
+                <p className="text-sm text-muted-foreground leading-relaxed flex-1">
+                  &ldquo;{r.text}&rdquo;
+                </p>
                 <div>
-                  <p className="text-sm font-semibold text-foreground">{r.name}</p>
-                  <p className="text-xs text-muted-foreground">Verified buyer · {r.product}</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {r.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Verified buyer · {r.product}
+                  </p>
                 </div>
               </div>
             ))}
@@ -436,7 +624,7 @@ export default function App() {
       <section className="max-w-7xl mx-auto px-5 py-20">
         <div className="bg-primary rounded-[2rem] px-8 md:px-16 py-16 relative overflow-hidden text-center">
           <div className="absolute top-[-60px] left-[-60px] w-64 h-64 rounded-full bg-white opacity-5 pointer-events-none" />
-          <div className="absolute bottom-[-40px] right-[-40px] w-48 h-48 rounded-full bg-[#FFD23F] opacity-20 pointer-events-none" />
+          <div className="absolute bottom-[-40px] right-[-40px] w-48 h-48 rounded-full bg-accent opacity-20 pointer-events-none" />
           <p className="text-3xl mb-2 relative z-10">🎁</p>
           <h2
             style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}
@@ -445,14 +633,18 @@ export default function App() {
             10% off your first order
           </h2>
           <p className="text-white/75 text-sm md:text-base mb-8 relative z-10">
-            Join 12,000+ parents who get early access to new drops, size alerts, and exclusive offers.
+            Join 12,000+ parents who get early access to new drops, size alerts,
+            and exclusive offers.
           </p>
           {submitted ? (
             <div className="relative z-10 bg-white/20 text-white font-semibold px-8 py-3.5 rounded-full inline-block">
               🎉 You're in! Check your inbox.
             </div>
           ) : (
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto relative z-10">
+            <form
+              onSubmit={handleSubscribe}
+              className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto relative z-10"
+            >
               <input
                 type="email"
                 required
@@ -463,13 +655,15 @@ export default function App() {
               />
               <button
                 type="submit"
-                className="bg-[#FFD23F] text-[#2D1B0E] font-semibold px-6 py-3 rounded-full text-sm hover:bg-yellow-300 transition-colors shrink-0"
+                className="bg-accent text-accent-foreground font-semibold px-6 py-3 rounded-full text-sm hover:bg-accent/90 transition-colors shrink-0"
               >
                 Claim my 10%
               </button>
             </form>
           )}
-          <p className="text-white/40 text-xs mt-4 relative z-10">No spam, ever. Unsubscribe any time.</p>
+          <p className="text-white/40 text-xs mt-4 relative z-10">
+            No spam, ever. Unsubscribe any time.
+          </p>
         </div>
       </section>
 
@@ -477,29 +671,82 @@ export default function App() {
       <footer className="border-t border-border bg-background">
         <div className="max-w-7xl mx-auto px-5 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-white text-sm leading-none" style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }}>t</span>
-              </span>
-              <span style={{ fontFamily: "'Fredoka', sans-serif", fontWeight: 700 }} className="text-lg text-foreground">
-                tinier<span className="text-primary">.</span>
-              </span>
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src={logoUrl}
+                alt="Little Lion Kids Wear"
+                className="w-9 h-9 rounded-full border border-border bg-accent p-1"
+              />
+              <div>
+                <p
+                  style={{
+                    fontFamily: "'Fredoka', sans-serif",
+                    fontWeight: 700,
+                  }}
+                  className="text-lg text-foreground leading-none"
+                >
+                  Little Lion
+                </p>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Kids Wear
+                </p>
+              </div>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-[200px]">
-              Organic children's clothing made for curious, messy, beautiful little lives.
+              Organic children's clothing made for curious, messy, beautiful
+              little lives.
             </p>
+            <div className="mt-6 space-y-2 text-xs text-muted-foreground">
+              <a
+                href="https://maps.app.goo.gl/9F4WQD6XY34SdeyM9"
+                target="_blank"
+                rel="noreferrer"
+                className="block hover:text-foreground transition-colors"
+              >
+                Find us on Google Maps
+              </a>
+              <p className="text-xs">Shop hours: 11am to 10pm</p>
+              <a
+                href="https://www.instagram.com/little_lion_kidswear/"
+                target="_blank"
+                rel="noreferrer"
+                className="block hover:text-foreground transition-colors"
+              >
+                @little_lion_kidswear
+              </a>
+            </div>
           </div>
           {[
-            { heading: "Shop", links: ["New Arrivals", "Girls", "Boys", "Babies & Toddlers", "Sale"] },
-            { heading: "Help", links: ["Size Guide", "Shipping & Returns", "FAQ", "Contact Us"] },
-            { heading: "Company", links: ["Our Story", "Sustainability", "Press", "Careers"] },
+            {
+              heading: "Shop",
+              links: [
+                "New Arrivals",
+                "Girls",
+                "Boys",
+                "Babies & Toddlers",
+                "Sale",
+              ],
+            },
+            {
+              heading: "Help",
+              links: ["Size Guide", "Shipping & Returns", "FAQ", "Contact Us"],
+            },
+            {
+              heading: "Company",
+              links: ["Our Story", "Sustainability", "Press", "Careers"],
+            },
           ].map((col) => (
             <div key={col.heading}>
-              <p className="text-xs font-semibold text-foreground uppercase tracking-widest mb-4">{col.heading}</p>
+              <p className="text-xs font-semibold text-foreground uppercase tracking-widest mb-4">
+                {col.heading}
+              </p>
               <ul className="space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                    <a
+                      href="#"
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
                       {l}
                     </a>
                   </li>
@@ -509,10 +756,16 @@ export default function App() {
           ))}
         </div>
         <div className="max-w-7xl mx-auto px-5 py-5 border-t border-border flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">© 2025 Tinier. All rights reserved.</p>
+          <p className="text-xs text-muted-foreground">
+            © 2025 Little Lion. All rights reserved.
+          </p>
           <div className="flex gap-5">
             {["Privacy", "Terms", "Cookie Policy"].map((l) => (
-              <a key={l} href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+              <a
+                key={l}
+                href="#"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
                 {l}
               </a>
             ))}
